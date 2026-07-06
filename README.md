@@ -1,5 +1,6 @@
 # Controle de Leilões
 > Trabalho Final · Programação de Software Aplicado · 2026/1
+> **Autores**: Rafael Dos Reis e Pietro Souza Chies
 
 Sistema web para controle de leilões com lances abertos e fechados.  
 **Stack**: Java 21 · Spring Boot 3.3 · Thymeleaf · PostgreSQL 16 · Maven
