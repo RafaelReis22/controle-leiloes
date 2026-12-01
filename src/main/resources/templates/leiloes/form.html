@@ -1,68 +1,74 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Agendar Leilão')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Agendar leilão')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('leiloes')}"></header>
 
-    <main class="app-main">
-        <div class="page-header" style="max-width: 650px; margin: 0 auto 2.5rem auto;">
-            <div class="page-title-section">
-                <h1 class="page-title">Agendar Novo Leilão</h1>
-                <p class="page-subtitle">Configure o tipo, lote e horários do novo leilão.</p>
-            </div>
-        </div>
-
-        <div class="form-card">
-            <!-- Alerta de erro genérico -->
-            <div th:if="${erro}" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; color: #ef4444; font-weight: 500;">
-                ⚠️ <span th:text="${erro}">Ocorreu um erro ao agendar o leilão.</span>
+    <main class="page wrap">
+        <div class="form-page">
+            <div class="breadcrumb"><a th:href="@{/leiloes}" href="lista.html">Leilões</a> › <span>Agendar leilão</span></div>
+            <div class="page-head">
+                <div>
+                    <h1>Agendar leilão</h1>
+                    <p class="muted">Escolha o lote, quem conduz e quando os lances abrem e fecham.</p>
+                </div>
             </div>
 
-            <form th:action="@{/leiloes/novo}" th:object="${leilao}" method="post">
-                
-                <div class="form-group">
-                    <label for="tipo" class="form-label">Tipo do Leilão</label>
-                    <select id="tipo" th:field="*{tipo}" class="form-control" required>
-                        <option value="" disabled selected>Selecione o tipo do leilão...</option>
-                        <option value="ABERTO">ABERTO (Lances visíveis durante o andamento)</option>
-                        <option value="FECHADO">FECHADO (Lances ocultos até o encerramento)</option>
+            <div class="alert alert--error" th:if="${erro}" role="alert" th:text="${erro}">Não foi possível agendar o leilão.</div>
+
+            <form class="box form-card" th:action="@{/leiloes/novo}" th:object="${leilao}" method="post">
+                <fieldset class="field">
+                    <legend class="field__label">Modalidade</legend>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" th:field="*{tipo}" value="ABERTO" required>
+                            <div><strong>Aberto</strong><span>Todos veem os lances enquanto o leilão acontece.</span></div>
+                        </label>
+                        <label class="option">
+                            <input type="radio" th:field="*{tipo}" value="FECHADO">
+                            <div><strong>Fechado</strong><span>Lances secretos, revelados só no encerramento.</span></div>
+                        </label>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Escolha a modalidade</span>
+                </fieldset>
+
+                <div class="field">
+                    <label for="idLote">Lote</label>
+                    <select id="idLote" th:field="*{idLote}" class="control" required>
+                        <option value="">Selecione o lote</option>
+                        <option th:each="lote : ${lotes}" th:value="${lote.id}"
+                                th:text="'Nº ' + ${#numbers.formatInteger(lote.id, 3)} + ' · ' + ${lote.descricao} + ' · mínimo ' + ${#numbers.formatCurrency(lote.precoMinimo)}">Nº 001 · Lote</option>
                     </select>
-                    <span class="form-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Erro de tipo</span>
+                    <small>O lance mínimo do leilão é o preço mínimo do lote.</small>
+                    <span class="field-error" th:if="${#fields.hasErrors('idLote')}" th:errors="*{idLote}">Escolha o lote</span>
                 </div>
 
-                <div class="form-group">
-                    <label for="idLote" class="form-label">Lote a ser Leiloado</label>
-                    <select id="idLote" th:field="*{idLote}" class="form-control" required>
-                        <option value="" disabled selected>Selecione o lote...</option>
-                        <option th:each="lote : ${lotes}" th:value="${lote.id}" th:text="'Lote #' + ${lote.id} + ' - ' + ${lote.descricao} + ' (Preço Mínimo: ' + ${#numbers.formatCurrency(lote.precoMinimo)} + ')'">Lote</option>
+                <div class="field">
+                    <label for="idResponsavel">Leiloeiro</label>
+                    <select id="idResponsavel" th:field="*{idResponsavel}" class="control" required>
+                        <option value="">Selecione o leiloeiro</option>
+                        <option th:each="usuario : ${usuarios}" th:value="${usuario.id}" th:text="${usuario.nome} + ' · ' + ${usuario.cpfCnpj}">Usuário</option>
                     </select>
-                    <span class="form-error" th:if="${#fields.hasErrors('idLote')}" th:errors="*{idLote}">Erro de lote</span>
+                    <small>O leiloeiro não pode dar lance no próprio leilão.</small>
+                    <span class="field-error" th:if="${#fields.hasErrors('idResponsavel')}" th:errors="*{idResponsavel}">Escolha o leiloeiro</span>
                 </div>
 
-                <div class="form-group">
-                    <label for="idResponsavel" class="form-label">Usuário Responsável (Leiloeiro)</label>
-                    <select id="idResponsavel" th:field="*{idResponsavel}" class="form-control" required>
-                        <option value="" disabled selected>Selecione o leiloeiro...</option>
-                        <option th:each="usuario : ${usuarios}" th:value="${usuario.id}" th:text="${usuario.nome} + ' (CPF/CNPJ: ' + ${usuario.cpfCnpj} + ')'">Usuário</option>
-                    </select>
-                    <span class="form-error" th:if="${#fields.hasErrors('idResponsavel')}" th:errors="*{idResponsavel}">Erro de leiloeiro</span>
-                </div>
-
-                <div class="form-group">
-                    <label for="dataInicio" class="form-label">Data e Hora de Início</label>
-                    <input type="datetime-local" id="dataInicio" th:field="*{dataInicio}" class="form-control">
-                    <span class="form-error" th:if="${#fields.hasErrors('dataInicio')}" th:errors="*{dataInicio}">Erro de data de início</span>
-                </div>
-
-                <div class="form-group">
-                    <label for="dataTermino" class="form-label">Data e Hora de Término</label>
-                    <input type="datetime-local" id="dataTermino" th:field="*{dataTermino}" class="form-control">
-                    <span class="form-error" th:if="${#fields.hasErrors('dataTermino')}" th:errors="*{dataTermino}">Erro de data de término</span>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="dataInicio">Início</label>
+                        <input type="datetime-local" id="dataInicio" th:field="*{dataInicio}" class="control">
+                        <span class="field-error" th:if="${#fields.hasErrors('dataInicio')}" th:errors="*{dataInicio}">Data de início inválida</span>
+                    </div>
+                    <div class="field">
+                        <label for="dataTermino">Término</label>
+                        <input type="datetime-local" id="dataTermino" th:field="*{dataTermino}" class="control">
+                        <span class="field-error" th:if="${#fields.hasErrors('dataTermino')}" th:errors="*{dataTermino}">Data de término inválida</span>
+                    </div>
                 </div>
 
                 <div class="form-actions">
-                    <a th:href="@{/leiloes}" class="btn btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-primary">Agendar Leilão</button>
+                    <a th:href="@{/leiloes}" href="lista.html" class="btn btn--ghost">Cancelar</a>
+                    <button type="submit" class="btn btn--primary">Agendar leilão</button>
                 </div>
             </form>
         </div>

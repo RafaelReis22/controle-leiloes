@@ -1,149 +1,141 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Detalhes do Leilão')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Leilão')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('leiloes')}"></header>
 
-    <main class="app-main">
-        <!-- Banner de sucesso após registro de lance -->
-        <div th:if="${sucesso}" style="max-width: 1100px; margin: 0 auto 1.5rem auto; padding: 1rem 1.25rem; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 10px; color: #22c55e; font-weight: 600; display: flex; align-items: center; gap: 0.6rem;">
-            ✅ <span th:text="${sucesso}">Lance registrado!</span>
+    <main class="page wrap"
+          th:with="st=${leilao.status.name()}, aberto=${leilao.tipo.name() == 'ABERTO'}, temLances=${!leilao.lancesVisiveis.empty}">
+        <div class="breadcrumb"><a th:href="@{/leiloes}" href="lista.html">Leilões</a> › <span th:text="'Leilão nº ' + ${leilao.id}">Leilão nº 1</span></div>
+
+        <div class="alert alert--success" th:if="${sucesso}" role="status" style="margin-top: 12px" th:text="${sucesso}">Lance registrado com sucesso!</div>
+
+        <div class="title-row">
+            <span class="badge badge--open" th:if="${st == 'EM_ANDAMENTO'}">Aberto para lances</span>
+            <span class="badge badge--soon" th:if="${st == 'AGUARDANDO'}">Em breve</span>
+            <span class="badge badge--done" th:if="${st == 'ENCERRADO'}">Encerrado</span>
+            <span class="badge badge--neutral" th:text="${aberto} ? 'Leilão aberto · lances visíveis' : 'Leilão fechado · lances secretos até o fim'">Leilão aberto · lances visíveis</span>
+            <span class="muted" th:text="'Leilão nº ' + ${leilao.id}">Leilão nº 1</span>
         </div>
+        <h1 class="page-title" th:text="${leilao.descricaoLote}">Lote de Eletrônicos Premium (Combo Apple)</h1>
 
-        <div class="page-header">
-            <div class="page-title-section">
-                <h1 class="page-title">Painel do Leilão #<span th:text="${leilao.id}">1</span></h1>
-                <p class="page-subtitle">Acompanhe as informações e o histórico de lances.</p>
-            </div>
-            <a th:href="@{/leiloes}" class="btn btn-secondary">⬅️ Voltar para Lista</a>
-        </div>
-
-        <!-- Banner de Vencedor para Leilões Encerrados -->
-        <div th:if="${leilao.status.name() == 'ENCERRADO'}" style="margin-bottom: 2.5rem;">
-            <div th:if="${leilao.lanceVencedor != null}" class="winner-banner">
-                <div class="winner-title">🏆 LEILÃO ENCERRADO - LANCE VENCEDOR</div>
-                <div class="winner-name" th:text="'Parabéns para ' + ${leilao.lanceVencedor.nomeUsuario} + '!'">Parabéns!</div>
-                <div class="winner-value" th:text="${#numbers.formatCurrency(leilao.lanceVencedor.valor)}">R$ 0,00</div>
-                <div style="font-size: 0.8rem; color: var(--text-secondary);" th:text="'Arrematado em: ' + ${#temporals.format(leilao.lanceVencedor.dataHora, 'dd/MM/yyyy HH:mm:ss')}">01/01/2026</div>
-            </div>
-            <div th:if="${leilao.lanceVencedor == null}" class="winner-banner" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3);">
-                <div class="winner-title" style="color: var(--color-danger);">🔒 LEILÃO ENCERRADO SEM LANCES</div>
-                <div class="winner-name" style="font-size: 1.1rem; color: var(--text-secondary);">Não houve ofertas para este lote antes do término.</div>
-            </div>
-        </div>
-
-        <div class="details-container">
-            <div class="details-main">
-                <div class="section-box">
-                    <h2 class="section-box-title">Descrição do Lote Leiloado</h2>
-                    <p style="white-space: pre-line; color: var(--text-primary);" th:text="${leilao.descricaoLote}">Descrição...</p>
-                </div>
-
-                <!-- Histórico de Lances -->
-                <div class="section-box">
-                    <h2 class="section-box-title">Histórico de Lances</h2>
-
-                    <!-- Regra de Visibilidade ABERTO -->
-                    <div th:if="${leilao.tipo.name() == 'ABERTO'}">
-                        <div th:if="${leilao.lancesVisiveis.empty}" style="text-align: center; color: var(--text-secondary); padding: 1.5rem 0;">
-                            Ainda não há lances registrados para este leilão. Seja o primeiro a ofertar!
-                        </div>
-                        
-                        <div class="lances-timeline" th:unless="${leilao.lancesVisiveis.empty}">
-                            <div class="lance-card" th:each="lance, iter : ${leilao.lancesVisiveis}" th:classappend="${iter.first ? 'first' : ''}">
-                                <div class="lance-user-info">
-                                    <span class="lance-user-name" th:text="${lance.nomeUsuario}">Nome do Usuário</span>
-                                    <span class="lance-time" th:text="${#temporals.format(lance.dataHora, 'dd/MM/yyyy HH:mm:ss')}">Data/Hora</span>
-                                </div>
-                                <span class="lance-value" th:text="${#numbers.formatCurrency(lance.valor)}">R$ 0,00</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Regra de Visibilidade FECHADO (Aguardando ou Em Andamento) -->
-                    <div th:if="${leilao.tipo.name() == 'FECHADO' and (leilao.status.name() == 'AGUARDANDO' or leilao.status.name() == 'EM_ANDAMENTO')}" style="text-align: center; padding: 2rem 0;">
-                        <span style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;">⏳</span>
-                        <p style="color: var(--color-warning); font-weight: 600; font-size: 1.1rem; margin-bottom: 0.25rem;">Leilão do Tipo Fechado</p>
-                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Os lances registrados estão ocultos e serão revelados apenas quando o leilão for encerrado.</p>
-                    </div>
-
-                    <!-- Regra de Visibilidade FECHADO (Encerrado) -->
-                    <div th:if="${leilao.tipo.name() == 'FECHADO' and leilao.status.name() == 'ENCERRADO'}">
-                        <div th:if="${leilao.lancesVisiveis.empty}" style="text-align: center; color: var(--text-secondary); padding: 1.5rem 0;">
-                            Nenhum lance foi registrado para este leilão fechado.
-                        </div>
-                        
-                        <div class="lances-timeline" th:unless="${leilao.lancesVisiveis.empty}">
-                            <div class="lance-card" th:each="lance, iter : ${leilao.lancesVisiveis}" th:classappend="${iter.first ? 'first' : ''}">
-                                <div class="lance-user-info">
-                                    <span class="lance-user-name" th:text="${lance.nomeUsuario}">Nome do Usuário</span>
-                                    <span class="lance-time" th:text="${#temporals.format(lance.dataHora, 'dd/MM/yyyy HH:mm:ss')}">Data/Hora</span>
-                                </div>
-                                <span class="lance-value" th:text="${#numbers.formatCurrency(lance.valor)}">R$ 0,00</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="details-sidebar">
-                <!-- Painel de Ação -->
-                <div class="section-box" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="layout">
+            <div class="layout__main">
+                <!-- Resultado de leilão encerrado -->
+                <div th:if="${st == 'ENCERRADO' and leilao.lanceVencedor != null}" class="winner">
+                    <span class="winner__icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l5 5 9-10"/></svg>
+                    </span>
                     <div>
-                        <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Status do Leilão</span>
-                        <span th:if="${leilao.status.name() == 'AGUARDANDO'}" class="badge badge-aguardando" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Aguardando</span>
-                        <span th:if="${leilao.status.name() == 'EM_ANDAMENTO'}" class="badge badge-andamento" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Em Andamento</span>
-                        <span th:if="${leilao.status.name() == 'ENCERRADO'}" class="badge badge-encerrado" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Encerrado</span>
-                    </div>
-
-                    <!-- Botão de Dar Lance -->
-                    <div th:if="${leilao.status.name() == 'EM_ANDAMENTO'}">
-                        <a th:href="@{/leiloes/{id}/lance(id=${leilao.id})}" class="btn btn-primary" style="width: 100%; font-size: 1rem; padding: 0.9rem;">💸 Oferecer Lance</a>
-                    </div>
-                    <div th:if="${leilao.status.name() == 'AGUARDANDO'}" class="badge badge-aguardando" style="width: 100%; justify-content: center; font-size: 0.9rem; padding: 0.8rem;">
-                        ⏳ Brevemente Iniciará
-                    </div>
-                    <div th:if="${leilao.status.name() == 'ENCERRADO'}" class="badge badge-encerrado" style="width: 100%; justify-content: center; font-size: 0.9rem; padding: 0.8rem;">
-                        🔒 Leilão Encerrado
+                        <span class="muted">Arrematado por</span>
+                        <strong th:text="${leilao.lanceVencedor.nomeUsuario} + ' · ' + ${#numbers.formatCurrency(leilao.lanceVencedor.valor)}">Carlos Souza · R$ 1.850,00</strong>
+                        <span class="muted" th:text="'Lance de ' + ${#temporals.format(leilao.lanceVencedor.dataHora, 'dd/MM/yyyy HH:mm')}">Lance de 28/11/2026 13:12</span>
                     </div>
                 </div>
+                <div th:if="${st == 'ENCERRADO' and leilao.lanceVencedor == null}" class="winner winner--none">
+                    <span class="winner__icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </span>
+                    <div><strong>Encerrado sem lances</strong><span class="muted">Ninguém ofertou para este lote antes do término.</span></div>
+                </div>
 
-                <!-- Painel de Informações -->
-                <div class="section-box">
-                    <h2 class="section-box-title">Informações Adicionais</h2>
-                    
-                    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-                        <div>
-                            <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Preço Mínimo do Lote</span>
-                            <span class="meta-value price" style="font-size: 1.35rem;" th:text="${#numbers.formatCurrency(leilao.precoMinimo)}">R$ 0,00</span>
-                        </div>
+                <section class="box">
+                    <div class="box__head"><h2>Sobre o lote</h2></div>
+                    <p class="box__body prose" th:text="${leilao.descricaoLote}">Lote de Eletrônicos Premium (Combo Apple)</p>
+                </section>
 
-                        <!-- Lance atual visível apenas em leilões abertos em andamento -->
-                        <div th:if="${leilao.tipo.name() == 'ABERTO' and leilao.status.name() == 'EM_ANDAMENTO'}">
-                            <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Lance Atual (maior oferta)</span>
-                            <span th:if="${leilao.lancesVisiveis.empty}" style="font-size: 1.1rem; color: var(--text-secondary);">Nenhum lance ainda</span>
-                            <span th:unless="${leilao.lancesVisiveis.empty}" class="meta-value price" style="font-size: 1.35rem; color: var(--color-warning);"
-                                  th:text="${#numbers.formatCurrency(leilao.lancesVisiveis[0].valor)}">R$ 0,00</span>
-                        </div>
+                <section class="box">
+                    <div class="box__head">
+                        <h2>Histórico de lances</h2>
+                        <span class="muted" th:if="${aberto or st == 'ENCERRADO'}" th:text="${#lists.size(leilao.lancesVisiveis)} + (${#lists.size(leilao.lancesVisiveis) == 1} ? ' lance' : ' lances')">3 lances</span>
+                    </div>
 
+                    <!-- Fechado e ainda não encerrado: lances lacrados -->
+                    <div class="sealed" th:if="${!aberto and st != 'ENCERRADO'}">
+                        <svg width="44" height="34" viewBox="0 0 44 34" fill="none" aria-hidden="true"><rect x="1" y="1" width="42" height="32" rx="4" stroke="currentColor" stroke-width="2"/><path d="M1 5l21 15L43 5" stroke="currentColor" stroke-width="2"/></svg>
                         <div>
-                            <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Modalidade</span>
-                            <span class="meta-value" style="font-size: 1rem;" th:text="'LEILÃO ' + ${leilao.tipo}">Tipo</span>
-                        </div>
-
-                        <div>
-                            <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Leiloeiro Responsável</span>
-                            <span class="meta-value" style="font-size: 1.1rem; display: block;" th:text="${leilao.nomeResponsavel}">Nome</span>
-                        </div>
-                        
-                        <div>
-                            <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Cronograma</span>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;" th:text="'Início: ' + ${#temporals.format(leilao.dataInicio, 'dd/MM/yyyy HH:mm')}">Início</span>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;" th:text="'Fim: ' + ${#temporals.format(leilao.dataTermino, 'dd/MM/yyyy HH:mm')}">Término</span>
+                            <strong>Lances lacrados</strong>
+                            <p class="muted">Neste leilão fechado os valores ficam secretos e só aparecem quando ele terminar.</p>
                         </div>
                     </div>
-                </div>
+
+                    <div th:if="${(aberto or st == 'ENCERRADO') and !temLances}" class="box__body muted"
+                         th:text="${st == 'EM_ANDAMENTO'} ? 'Nenhum lance ainda. O primeiro precisa ser de pelo menos ' + ${#numbers.formatCurrency(leilao.precoMinimo)} + '.' : 'Nenhum lance registrado.'">
+                        Nenhum lance ainda.
+                    </div>
+
+                    <div class="table-wrap" th:if="${(aberto or st == 'ENCERRADO') and temLances}">
+                        <table class="table">
+                            <caption class="sr-only">Lances do leilão, do maior para o menor</caption>
+                            <thead>
+                                <tr><th scope="col">Participante</th><th scope="col">Data e hora</th><th scope="col" class="right">Valor</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="lance, iter : ${leilao.lancesVisiveis}" th:classappend="${iter.first} ? 'is-top'">
+                                    <td>
+                                        <strong th:if="${iter.first}" th:text="${lance.nomeUsuario}">Carlos Souza</strong>
+                                        <span th:unless="${iter.first}" th:text="${lance.nomeUsuario}">Bruno Costa</span>
+                                        <span class="badge badge--win" th:if="${iter.first}" th:text="${st == 'ENCERRADO'} ? 'Vencedor' : 'Maior lance'" style="margin-left: 6px">Maior lance</span>
+                                    </td>
+                                    <td class="num" th:text="${#temporals.format(lance.dataHora, 'dd/MM/yyyy HH:mm')}">01/12/2026 10:12</td>
+                                    <td class="right num" th:style="${iter.first} ? 'font-weight: 700; color: var(--navy)'" th:text="${#numbers.formatCurrency(lance.valor)}">R$ 7.100,00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
+
+            <aside class="layout__side">
+                <section class="box bid-box" aria-label="Lance">
+                    <div class="bid-box__timer" th:if="${st == 'EM_ANDAMENTO'}">
+                        <span>Encerra em</span>
+                        <strong class="num" th:attr="data-countdown=${leilao.dataTermino}" th:text="${#temporals.format(leilao.dataTermino, 'dd/MM HH:mm')}">1d 23h 48min</strong>
+                    </div>
+                    <div class="bid-box__timer bid-box__timer--soon" th:if="${st == 'AGUARDANDO'}">
+                        <span>Começa em</span>
+                        <strong class="num" th:attr="data-countdown=${leilao.dataInicio}" th:text="${#temporals.format(leilao.dataInicio, 'dd/MM HH:mm')}">2d 4h</strong>
+                    </div>
+                    <div class="bid-box__timer bid-box__timer--done" th:if="${st == 'ENCERRADO'}">
+                        <span>Encerrou em</span>
+                        <strong class="num" th:text="${#temporals.format(leilao.dataTermino, 'dd/MM/yyyy HH:mm')}">30/11/2026 13:12</strong>
+                    </div>
+
+                    <div class="box__body">
+                        <div th:if="${(aberto or st == 'ENCERRADO') and temLances}">
+                            <div class="muted" th:text="${st == 'ENCERRADO'} ? 'Valor final' : 'Lance atual'">Lance atual</div>
+                            <div class="bid-box__amount num" th:text="${#numbers.formatCurrency(leilao.lancesVisiveis[0].valor)}">R$ 7.100,00</div>
+                            <div class="muted" th:text="'por ' + ${leilao.lancesVisiveis[0].nomeUsuario}">por Carlos Souza</div>
+                        </div>
+                        <div th:unless="${(aberto or st == 'ENCERRADO') and temLances}">
+                            <div class="muted">Lance mínimo</div>
+                            <div class="bid-box__amount num" th:text="${#numbers.formatCurrency(leilao.precoMinimo)}">R$ 6.000,00</div>
+                            <div class="muted" th:if="${!aberto and st != 'ENCERRADO'}">O maior lance fica secreto até o fim.</div>
+                        </div>
+
+                        <div class="bid-box__row" th:if="${(aberto or st == 'ENCERRADO') and temLances}">
+                            <span>Lance mínimo do lote</span>
+                            <strong class="num" th:text="${#numbers.formatCurrency(leilao.precoMinimo)}">R$ 6.000,00</strong>
+                        </div>
+
+                        <a th:if="${st == 'EM_ANDAMENTO'}" th:href="@{/leiloes/{id}/lance(id=${leilao.id})}" href="../lances/form.html"
+                           class="btn btn--primary btn--lg btn--block"
+                           th:text="${aberto} ? 'Dar lance' : 'Enviar lance secreto'">Dar lance</a>
+                        <p class="muted" th:if="${st == 'AGUARDANDO'}" style="margin-top: 12px">Os lances abrem quando o leilão começar.</p>
+                    </div>
+                </section>
+
+                <section class="box">
+                    <div class="box__head"><h2>Informações do leilão</h2></div>
+                    <dl class="box__body facts">
+                        <dt>Leiloeiro</dt><dd th:text="${leilao.nomeResponsavel}">Leiloeira Oficial S/A</dd>
+                        <dt>Modalidade</dt><dd th:text="${aberto} ? 'Aberto' : 'Fechado'">Aberto</dd>
+                        <dt>Início</dt><dd class="num" th:text="${#temporals.format(leilao.dataInicio, 'dd/MM/yyyy HH:mm')}">29/11/2026 13:12</dd>
+                        <dt>Término</dt><dd class="num" th:text="${#temporals.format(leilao.dataTermino, 'dd/MM/yyyy HH:mm')}">03/12/2026 13:12</dd>
+                    </dl>
+                    <p class="box__body muted" style="padding-top: 0">O leiloeiro e o dono do lote não podem dar lance.</p>
+                </section>
+            </aside>
         </div>
     </main>
 

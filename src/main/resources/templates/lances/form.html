@@ -1,89 +1,54 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Dar Lance')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Dar lance')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('leiloes')}"></header>
 
-    <main class="app-main">
-        <div class="page-header" style="max-width: 650px; margin: 0 auto 2.5rem auto;">
-            <div class="page-title-section">
-                <h1 class="page-title">Dar Lance no Leilão #<span th:text="${idLeilao}">1</span></h1>
-                <p class="page-subtitle">Preencha os campos abaixo com o seu usuário e o valor da sua oferta.</p>
+    <main class="page wrap">
+        <div class="form-page">
+            <div class="breadcrumb">
+                <a th:href="@{/leiloes}" href="../leiloes/lista.html">Leilões</a> ›
+                <a th:href="@{/leiloes/{id}(id=${idLeilao})}" href="../leiloes/detalhes.html" th:text="'Leilão nº ' + ${idLeilao}">Leilão nº 1</a> ›
+                <span>Dar lance</span>
             </div>
-        </div>
-
-        <div class="form-card">
-            <!-- Banner de erro genérico caso ocorra alguma exceção de validação de negócios (ex: lance abaixo do mínimo) -->
-            <div th:if="${erro}" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; color: #ef4444; font-weight: 500;">
-                ⚠️ <span th:text="${erro}">Ocorreu um erro ao registrar o lance.</span>
+            <div class="page-head">
+                <div>
+                    <h1 th:text="'Dar lance no leilão nº ' + ${idLeilao}">Dar lance no leilão nº 1</h1>
+                    <p class="muted">O lance precisa ser maior ou igual ao mínimo do lote e, no leilão aberto, maior que o lance atual.</p>
+                </div>
             </div>
 
-            <form th:action="@{/leiloes/{id}/lance(id=${idLeilao})}" th:object="${lance}" method="post">
-                <!-- ID do leilão em campo oculto para validação e processamento -->
-                <input type="hidden" th:field="*{idLeilao}" />
+            <div class="alert alert--error" th:if="${erro}" role="alert" th:text="${erro}">O lance deve ser maior que o lance atual.</div>
 
-                <div class="form-group">
-                    <label for="idUsuario" class="form-label">Selecione seu Usuário</label>
-                    <select id="idUsuario" th:field="*{idUsuario}" class="form-control" required>
-                        <option value="" disabled selected>Quem está dando o lance...</option>
-                        <option th:each="usuario : ${usuarios}" th:value="${usuario.id}" th:text="${usuario.nome} + ' (CPF/CNPJ: ' + ${usuario.cpfCnpj} + ')'">Usuário</option>
+            <form class="box form-card" th:action="@{/leiloes/{id}/lance(id=${idLeilao})}" th:object="${lance}" method="post">
+                <input type="hidden" th:field="*{idLeilao}">
+
+                <div class="field">
+                    <label for="idUsuario">Participante</label>
+                    <select id="idUsuario" th:field="*{idUsuario}" class="control" required>
+                        <option value="">Quem está dando o lance</option>
+                        <option th:each="usuario : ${usuarios}" th:value="${usuario.id}" th:text="${usuario.nome} + ' · ' + ${usuario.cpfCnpj}">Usuário</option>
                     </select>
-                    <span class="form-error" th:if="${#fields.hasErrors('idUsuario')}" th:errors="*{idUsuario}">Erro de usuário</span>
+                    <small>O leiloeiro e o dono do lote não podem participar.</small>
+                    <span class="field-error" th:if="${#fields.hasErrors('idUsuario')}" th:errors="*{idUsuario}">Escolha o participante</span>
                 </div>
 
-                <div class="form-group">
-                    <label for="valorDisplay" class="form-label">Valor da Oferta (R$)</label>
-                    <input type="text" inputmode="decimal" id="valorDisplay" class="form-control" placeholder="R$ 0,00" autocomplete="off" required>
+                <div class="field">
+                    <label for="valorDisplay">Valor do lance</label>
+                    <input type="text" inputmode="decimal" id="valorDisplay" data-money-for="valor"
+                           class="control control--money" placeholder="R$ 0,00" autocomplete="off" required>
                     <input type="hidden" th:field="*{valor}">
-                    <span class="form-error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}">Erro de valor</span>
+                    <span class="field-error" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}">Informe o valor</span>
                 </div>
 
                 <div class="form-actions">
-                    <a th:href="@{/leiloes/{id}(id=${idLeilao})}" class="btn btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-primary">💸 Confirmar Lance</button>
+                    <a th:href="@{/leiloes/{id}(id=${idLeilao})}" href="../leiloes/detalhes.html" class="btn btn--ghost">Cancelar</a>
+                    <button type="submit" class="btn btn--primary">Confirmar lance</button>
                 </div>
             </form>
         </div>
     </main>
 
     <footer th:replace="~{layout/base :: footer}"></footer>
-    <script>
-    (function () {
-        const display = document.getElementById('valorDisplay');
-        const hidden  = document.getElementById('valor');
-
-        function toDisplay(raw) {
-            const num = parseFloat(raw);
-            return isNaN(num) ? '' : num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function syncToHidden() {
-            let val = display.value.replace(/[R$\s]/g, '').trim();
-            if (!val) { hidden.value = ''; return; }
-            if (val.includes(',')) val = val.replace(/\./g, '').replace(',', '.');
-            const num = parseFloat(val);
-            if (isNaN(num) || num < 0) { hidden.value = ''; return; }
-            hidden.value = num.toFixed(2);
-        }
-
-        if (hidden.value) display.value = toDisplay(hidden.value);
-
-        display.addEventListener('focus', function () {
-            if (hidden.value) this.value = hidden.value;
-        });
-
-        display.addEventListener('blur', function () {
-            let val = this.value.replace(/[R$\s]/g, '').trim();
-            if (!val) { hidden.value = ''; return; }
-            if (val.includes(',')) val = val.replace(/\./g, '').replace(',', '.');
-            const num = parseFloat(val);
-            if (isNaN(num) || num < 0) { this.value = ''; hidden.value = ''; return; }
-            hidden.value = num.toFixed(2);
-            this.value = num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        });
-
-        display.closest('form').addEventListener('submit', syncToHidden);
-    })();
-    </script>
 </body>
 </html>

@@ -13,12 +13,26 @@ public record LeilaoResumo(
     String nomeResponsavel,
     LocalDateTime dataInicio,
     LocalDateTime dataTermino,
-    long totalLances
+    long totalLances,
+    BigDecimal maiorLance
 ) {
     public StatusLeilao status() {
         LocalDateTime agora = LocalDateTime.now();
         if (agora.isAfter(dataTermino))  return StatusLeilao.ENCERRADO;
         if (!agora.isBefore(dataInicio)) return StatusLeilao.EM_ANDAMENTO;
         return StatusLeilao.AGUARDANDO;
+    }
+
+    /**
+     * Maior lance que pode aparecer na listagem. Em leilões FECHADOS os lances
+     * são secretos até o encerramento (mesma regra do LeilaoService.buscarDetalhe),
+     * então o valor só é exposto quando o leilão é ABERTO ou já terminou.
+     * Retorna null quando não há lance ou quando ele ainda é secreto.
+     */
+    public BigDecimal maiorLanceVisivel() {
+        if (tipo == TipoLeilao.FECHADO && status() != StatusLeilao.ENCERRADO) {
+            return null;
+        }
+        return maiorLance;
     }
 }

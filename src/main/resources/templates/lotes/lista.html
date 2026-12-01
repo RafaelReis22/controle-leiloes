@@ -1,48 +1,44 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Lista de Lotes')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Lotes')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('lotes')}"></header>
 
-    <main class="app-main">
-        <div class="page-header">
-            <div class="page-title-section">
-                <h1 class="page-title">Lotes Cadastrados</h1>
-                <p class="page-subtitle">Visualize os lotes de bens cadastrados no sistema.</p>
+    <main class="page wrap">
+        <div class="page-head">
+            <div>
+                <h1>Lotes</h1>
+                <p class="muted" th:text="${#lists.size(lotes)} + (${#lists.size(lotes) == 1} ? ' lote cadastrado' : ' lotes cadastrados')">4 lotes cadastrados</p>
             </div>
-            <a th:href="@{/lotes/novo}" class="btn btn-primary">➕ Novo Lote</a>
+            <a th:href="@{/lotes/novo}" href="form.html" class="btn btn--primary">Cadastrar lote</a>
         </div>
 
-        <div th:if="${lotes.empty}" class="section-box" style="text-align: center; padding: 3rem;">
-            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">Nenhum lote cadastrado até o momento.</p>
-            <a th:href="@{/lotes/novo}" class="btn btn-secondary">Cadastrar Primeiro Lote</a>
+        <div th:if="${lotes.empty}" class="empty">
+            <strong>Nenhum lote cadastrado</strong>
+            Reúna bens em um lote para poder agendar um leilão.
+            <div><a th:href="@{/lotes/novo}" href="form.html" class="btn btn--navy">Cadastrar o primeiro lote</a></div>
         </div>
 
-        <div class="cards-grid" th:unless="${lotes.empty}">
-            <div class="card" th:each="lote : ${lotes}">
-                <div class="card-body">
-                    <span class="card-tag">LOTE DE BENS</span>
-                    <h2 class="card-title" th:text="${lote.descricao}">Descrição do Lote</h2>
-                    
-                    <div class="card-meta">
-                        <div class="meta-row">
-                            <span class="meta-label">Responsável:</span>
-                            <span class="meta-value" th:text="${lote.nomeResponsavel}">Nome</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Total de Bens:</span>
-                            <span class="meta-value" th:text="${lote.quantidadeBens} + ' item(ns)'">0 itens</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Preço Mínimo:</span>
-                            <span class="meta-value price" th:text="${#numbers.formatCurrency(lote.precoMinimo)}">R$ 0,00</span>
-                        </div>
+        <div class="lot-grid" th:unless="${lotes.empty}">
+            <article class="lot-card" th:each="lote : ${lotes}">
+                <a class="lot-card__media" th:href="@{/lotes/{id}(id=${lote.id})}" href="detalhes.html" tabindex="-1" aria-hidden="true">
+                    <span class="lot-card__number" th:text="'Nº ' + ${#numbers.formatInteger(lote.id, 3)}">Nº 001</span>
+                    <span class="lot-card__mode" th:text="${lote.quantidadeBens} + (${lote.quantidadeBens == 1} ? ' bem' : ' bens')">3 bens</span>
+                </a>
+                <div class="lot-card__body">
+                    <h2 class="lot-card__title">
+                        <a th:href="@{/lotes/{id}(id=${lote.id})}" href="detalhes.html" th:text="${lote.descricao}">Lote de Eletrônicos Premium</a>
+                    </h2>
+                    <div class="lot-card__meta" th:text="'Responsável: ' + ${lote.nomeResponsavel}">Responsável: Ana Lima</div>
+                    <div class="lot-card__nums">
+                        <span>
+                            <small>Preço mínimo</small>
+                            <strong class="lot-card__price num" th:text="${#numbers.formatCurrency(lote.precoMinimo)}">R$ 6.000,00</strong>
+                        </span>
                     </div>
+                    <a th:href="@{/lotes/{id}(id=${lote.id})}" href="detalhes.html" class="btn btn--ghost btn--block">Ver lote</a>
                 </div>
-                <div class="card-footer">
-                    <a th:href="@{/lotes/{id}(id=${lote.id})}" class="card-link">Ver detalhes ➔</a>
-                </div>
-            </div>
+            </article>
         </div>
     </main>
 

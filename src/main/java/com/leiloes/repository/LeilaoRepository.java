@@ -18,7 +18,7 @@ public interface LeilaoRepository extends JpaRepository<Leilao, Long> {
     @Query("""
         SELECT NEW com.leiloes.dto.output.LeilaoResumo(
             l.id, l.tipo, lo.descricao, lo.precoMinimo, u.nome,
-            l.dataInicio, l.dataTermino, COUNT(la.id)
+            l.dataInicio, l.dataTermino, COUNT(la.id), MAX(la.valor)
         )
         FROM Leilao l
         JOIN l.lote lo JOIN l.responsavel u LEFT JOIN l.lances la
@@ -31,7 +31,7 @@ public interface LeilaoRepository extends JpaRepository<Leilao, Long> {
     @Query("""
         SELECT NEW com.leiloes.dto.output.LeilaoResumo(
             l.id, l.tipo, lo.descricao, lo.precoMinimo, u.nome,
-            l.dataInicio, l.dataTermino, COUNT(la.id)
+            l.dataInicio, l.dataTermino, COUNT(la.id), MAX(la.valor)
         )
         FROM Leilao l
         JOIN l.lote lo JOIN l.responsavel u LEFT JOIN l.lances la

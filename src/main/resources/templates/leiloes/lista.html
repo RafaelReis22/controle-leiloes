@@ -1,64 +1,100 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Lista de Leilões')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Leilões')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('leiloes')}"></header>
 
-    <main class="app-main">
-        <div class="page-header">
-            <div class="page-title-section">
-                <h1 class="page-title">Leilões Cadastrados</h1>
-                <p class="page-subtitle">Acompanhe e participe de leilões abertos e fechados.</p>
-            </div>
-            <a th:href="@{/leiloes/novo}" class="btn btn-primary">➕ Novo Leilão</a>
+    <main class="page wrap" data-filter-scope>
+        <div class="breadcrumb">Início › Leilões</div>
+        <div class="page-head">
+            <h1>Leilões <small>· <span data-count th:text="${#lists.size(leiloes)} + ' encontrados'">4 encontrados</span></small></h1>
+            <a th:href="@{/leiloes/novo}" href="#" class="btn btn--primary">Agendar leilão</a>
         </div>
 
-        <div th:if="${leiloes.empty}" class="section-box" style="text-align: center; padding: 3rem;">
-            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1rem;">Nenhum leilão cadastrado até o momento.</p>
-            <a th:href="@{/leiloes/novo}" class="btn btn-secondary">Cadastrar Primeiro Leilão</a>
+        <div th:if="${leiloes.empty}" class="empty">
+            <strong>Nenhum leilão agendado ainda</strong>
+            Cadastre um lote e agende o primeiro leilão.
+            <div><a th:href="@{/leiloes/novo}" href="#" class="btn btn--primary">Agendar leilão</a></div>
         </div>
 
-        <div class="cards-grid" th:unless="${leiloes.empty}">
-            <div class="card" th:each="leilao : ${leiloes}">
-                <div class="card-body">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span class="card-tag" th:text="'LEILÃO ' + ${leilao.tipo}">TIPO</span>
-                        
-                        <!-- Badges com base no status do leilão -->
-                        <span th:if="${leilao.status().name() == 'AGUARDANDO'}" class="badge badge-aguardando">Aguardando</span>
-                        <span th:if="${leilao.status().name() == 'EM_ANDAMENTO'}" class="badge badge-andamento">Em Andamento</span>
-                        <span th:if="${leilao.status().name() == 'ENCERRADO'}" class="badge badge-encerrado">Encerrado</span>
-                    </div>
+        <div class="layout" th:unless="${leiloes.empty}">
+            <aside class="layout__filters box filters" aria-label="Filtros">
+                <fieldset>
+                    <legend>Situação</legend>
+                    <label class="check"><input type="checkbox" data-filter="status" value="EM_ANDAMENTO" checked>
+                        <span>Aberto para lances</span>
+                        <span th:text="${#lists.size(leiloes.?[status().name() == 'EM_ANDAMENTO'])}">2</span></label>
+                    <label class="check"><input type="checkbox" data-filter="status" value="AGUARDANDO" checked>
+                        <span>Em breve</span>
+                        <span th:text="${#lists.size(leiloes.?[status().name() == 'AGUARDANDO'])}">0</span></label>
+                    <label class="check"><input type="checkbox" data-filter="status" value="ENCERRADO" checked>
+                        <span>Encerrado</span>
+                        <span th:text="${#lists.size(leiloes.?[status().name() == 'ENCERRADO'])}">2</span></label>
+                </fieldset>
+                <fieldset>
+                    <legend>Modalidade</legend>
+                    <label class="check"><input type="checkbox" data-filter="tipo" value="ABERTO" checked>
+                        <span>Aberto (lances visíveis)</span><span></span></label>
+                    <label class="check"><input type="checkbox" data-filter="tipo" value="FECHADO" checked>
+                        <span>Fechado (lances secretos)</span><span></span></label>
+                </fieldset>
+            </aside>
 
-                    <h2 class="card-title" th:text="${leilao.descricaoLote}">Descrição do Lote</h2>
-                    
-                    <div class="card-meta">
-                        <div class="meta-row">
-                            <span class="meta-label">Organizador:</span>
-                            <span class="meta-value" th:text="${leilao.nomeResponsavel}">Nome</span>
+            <section class="layout__main" aria-label="Leilões">
+                <p class="empty" data-empty-filter hidden>
+                    <strong>Nenhum leilão com esses filtros</strong>
+                    Marque mais opções ou limpe a busca.
+                </p>
+                <div class="lot-grid">
+                    <article class="lot-card" th:each="leilao : ${leiloes}" data-card
+                             th:with="st=${leilao.status().name()}, visivel=${leilao.maiorLanceVisivel()}"
+                             th:attr="data-status=${st}, data-tipo=${leilao.tipo.name()}, data-texto=${leilao.descricaoLote + ' ' + leilao.nomeResponsavel}">
+                        <div class="lot-card__media" th:classappend="${st == 'ENCERRADO'} ? 'lot-card__media--done'">
+                            <span class="lot-card__number num" th:text="'Nº ' + ${#numbers.formatInteger(leilao.id, 3)}">Nº 001</span>
+                            <small th:text="${leilao.tipo.name() == 'ABERTO'} ? 'Lances visíveis' : 'Lances secretos até o fim'">Lances visíveis</small>
+                            <span class="badge lot-card__ribbon badge--open" th:if="${st == 'EM_ANDAMENTO'}">Aberto para lances</span>
+                            <span class="badge lot-card__ribbon badge--soon" th:if="${st == 'AGUARDANDO'}">Em breve</span>
+                            <span class="badge lot-card__ribbon badge--done" th:if="${st == 'ENCERRADO'}">Encerrado</span>
+                            <span class="lot-card__mode" th:text="${leilao.tipo.name() == 'ABERTO'} ? 'Aberto' : 'Fechado'">Aberto</span>
                         </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Início:</span>
-                            <span class="meta-value" th:text="${#temporals.format(leilao.dataInicio, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</span>
+                        <div class="lot-card__body">
+                            <div class="lot-card__meta" th:text="${leilao.nomeResponsavel} + ' · ' + ${leilao.totalLances} + (${leilao.totalLances == 1} ? ' lance' : ' lances')">Leiloeira Oficial S/A · 3 lances</div>
+                            <h2 class="lot-card__title"><a th:href="@{/leiloes/{id}(id=${leilao.id})}" href="detalhes.html" th:text="${leilao.descricaoLote}">Lote de Eletrônicos Premium (Combo Apple)</a></h2>
+
+                            <div class="lot-card__nums">
+                                <span th:if="${visivel != null}">
+                                    <small th:text="${st == 'ENCERRADO'} ? 'Arrematado por' : 'Lance atual'">Lance atual</small>
+                                    <strong class="lot-card__price num" th:text="${#numbers.formatCurrency(visivel)}">R$ 7.100,00</strong>
+                                </span>
+                                <span th:if="${visivel == null}">
+                                    <small th:text="${st == 'ENCERRADO'} ? 'Sem lances · mínimo era' : 'Lance mínimo'">Lance mínimo</small>
+                                    <strong class="lot-card__price num" th:text="${#numbers.formatCurrency(leilao.precoMinimo)}">R$ 6.000,00</strong>
+                                </span>
+
+                                <span class="lot-card__time lot-card__time--live" th:if="${st == 'EM_ANDAMENTO'}">
+                                    <small>Encerra em</small>
+                                    <span class="num" th:attr="data-countdown=${leilao.dataTermino}" th:text="${#temporals.format(leilao.dataTermino, 'dd/MM HH:mm')}">1d 23h 48min</span>
+                                </span>
+                                <span class="lot-card__time" th:if="${st == 'AGUARDANDO'}">
+                                    <small>Começa em</small>
+                                    <span class="num" th:attr="data-countdown=${leilao.dataInicio}" th:text="${#temporals.format(leilao.dataInicio, 'dd/MM HH:mm')}">2d 4h</span>
+                                </span>
+                                <span class="lot-card__time muted" th:if="${st == 'ENCERRADO'}">
+                                    <small>Encerrou em</small>
+                                    <span class="num" th:text="${#temporals.format(leilao.dataTermino, 'dd/MM HH:mm')}">30/11 13:12</span>
+                                </span>
+                            </div>
+
+                            <a th:if="${st == 'EM_ANDAMENTO'}" th:href="@{/leiloes/{id}/lance(id=${leilao.id})}" href="#"
+                               class="btn btn--primary btn--block"
+                               th:text="${leilao.tipo.name() == 'ABERTO'} ? 'Dar lance' : 'Enviar lance secreto'">Dar lance</a>
+                            <a th:unless="${st == 'EM_ANDAMENTO'}" th:href="@{/leiloes/{id}(id=${leilao.id})}" href="detalhes.html"
+                               class="btn btn--ghost btn--block"
+                               th:text="${st == 'ENCERRADO'} ? 'Ver resultado' : 'Ver leilão'">Ver resultado</a>
                         </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Término:</span>
-                            <span class="meta-value" th:text="${#temporals.format(leilao.dataTermino, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Lances recebidos:</span>
-                            <span class="meta-value" th:text="${leilao.totalLances}">0</span>
-                        </div>
-                        <div class="meta-row">
-                            <span class="meta-label">Lance Mínimo:</span>
-                            <span class="meta-value price" th:text="${#numbers.formatCurrency(leilao.precoMinimo)}">R$ 0,00</span>
-                        </div>
-                    </div>
+                    </article>
                 </div>
-                <div class="card-footer">
-                    <a th:href="@{/leiloes/{id}(id=${leilao.id})}" class="card-link">Acessar Leilão ➔</a>
-                </div>
-            </div>
+            </section>
         </div>
     </main>
 

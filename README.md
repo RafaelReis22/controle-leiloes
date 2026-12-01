@@ -71,13 +71,15 @@ Abra o navegador e acesse:
 
 | URL | Descrição |
 |-----|-----------|
-| `/leiloes` | Lista todos os leilões com status (Aguardando / Em Andamento / Encerrado) |
+| `/leiloes` | Vitrine de leilões em cards, com filtros por situação e modalidade, busca (`?q=`), lance atual e contagem regressiva |
 | `/leiloes/novo` | Formulário para criar novo leilão |
-| `/leiloes/{id}` | Detalhes do leilão, histórico de lances e vencedor |
+| `/leiloes/{id}` | Página do leilão: caixa de lance com tempo restante, histórico de lances (lacrado no leilão fechado) e vencedor |
 | `/leiloes/{id}/lance` | Formulário para dar lance em um leilão ativo |
 | `/lotes` | Lista todos os lotes cadastrados |
 | `/lotes/novo` | Formulário para criar novo lote de bens |
 | `/lotes/{id}` | Detalhes do lote e seus bens |
+
+O visual segue o modelo de portal de leilões: cabeçalho com busca, cards por lote e coluna lateral de lance. O CSS fica em `static/css/style.css` e o comportamento (contagem regressiva, máscara de valor em reais e filtros da listagem) em `static/js/app.js`. Na listagem, o maior lance de um leilão fechado só aparece depois do encerramento, a mesma regra da página de detalhes.
 
 ---
 
