@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Erro no Servidor')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Erro')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('')}"></header>
 
-    <main class="app-main" style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
-        <div class="section-box" style="max-width: 500px; text-align: center; padding: 3rem; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05); border-radius: 12px; border-top: 4px solid #ef4444;">
-            <div style="font-size: 4rem; margin-bottom: 1rem;">💥</div>
-            <h1 class="page-title" style="font-size: 2rem; margin-bottom: 0.5rem; color: #ef4444;">500 - Erro Interno</h1>
-            <p style="color: var(--text-secondary); margin-bottom: 2rem;" th:text="${mensagem != null ? mensagem : 'Ocorreu um erro interno inesperado no servidor. Nossa equipe técnica já foi notificada.'}">Algo deu errado.</p>
-            <a th:href="@{/leiloes}" class="btn btn-primary">Voltar para Início</a>
-        </div>
+    <main class="page wrap">
+        <section class="box error-page">
+            <div class="error-page__code">500</div>
+            <h1>Algo deu errado do nosso lado</h1>
+            <p th:text="${mensagem != null ? mensagem : 'Tente de novo em instantes. Se continuar, avise o administrador.'}">Ocorreu um erro inesperado. Tente novamente.</p>
+            <a th:href="@{/leiloes}" href="../leiloes/lista.html" class="btn btn--primary">Ver leilões</a>
+        </section>
     </main>
 
     <footer th:replace="~{layout/base :: footer}"></footer>
