@@ -1,33 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title} + ' · Controle de Leilões'"></title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title th:text="${title} + ' · Controle de Leilões'">Controle de Leilões</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="../../static/css/style.css">
+    <script th:src="@{/js/app.js}" src="../../static/js/app.js" defer></script>
 </head>
 <body>
-    <header class="app-header" th:fragment="header">
-        <div class="header-container">
-            <a th:href="@{/leiloes}" class="logo-link">
-                <span class="logo-icon">🏛️</span>
-                <span class="logo-text">Controle de Leilões</span>
-            </a>
-            <nav>
-                <ul class="nav-links">
-                    <li>
-                        <a th:href="@{/lotes}" class="nav-link">Lotes</a>
-                    </li>
-                    <li>
-                        <a th:href="@{/leiloes}" class="nav-link">Leilões</a>
-                    </li>
-                </ul>
-            </nav>
+    <!-- ativo: 'leiloes' ou 'lotes' (aba marcada no menu) -->
+    <header class="site-header" th:fragment="header(ativo)">
+        <div class="topbar">
+            <div class="wrap topbar__inner">
+                <span>Leilões online com lances abertos e fechados</span>
+                <span>Trabalho Final PSA · 2026/1</span>
+            </div>
         </div>
+        <div class="wrap site-header__main">
+            <a th:href="@{/leiloes}" href="#" class="brand">
+                <span class="brand__mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11.5 6.5l6 6-3 3-6-6z"/><path d="M3 21l8-8"/><path d="M14 21h7"/></svg>
+                </span>
+                Controle de Leilões
+            </a>
+            <form class="search" th:action="@{/leiloes}" action="#" method="get" role="search">
+                <label for="busca" class="sr-only">Buscar leilões</label>
+                <input id="busca" name="q" type="search" placeholder="Busque por lote ou leiloeiro" autocomplete="off">
+                <button type="submit" class="search__btn">Buscar</button>
+            </form>
+            <a th:href="@{/leiloes/novo}" href="#" class="btn btn--outline-light">Agendar leilão</a>
+        </div>
+        <nav class="mainnav" aria-label="Seções">
+            <div class="wrap mainnav__inner">
+                <a th:href="@{/leiloes}" href="#" th:classappend="${ativo == 'leiloes'} ? 'is-active'"
+                   th:attr="aria-current=${ativo == 'leiloes'} ? 'page'">Leilões</a>
+                <a th:href="@{/lotes}" href="#" th:classappend="${ativo == 'lotes'} ? 'is-active'"
+                   th:attr="aria-current=${ativo == 'lotes'} ? 'page'">Lotes</a>
+                <a th:href="@{/lotes/novo}" href="#">Cadastrar lote</a>
+            </div>
+        </nav>
     </header>
 
-    <footer class="footer" th:fragment="footer">
-        <p>© 2026 Controle de Leilões · Trabalho Final PSA · 2026/1</p>
+    <footer class="site-footer" th:fragment="footer">
+        <div class="wrap">© 2026 Controle de Leilões · Trabalho Final PSA · 2026/1</div>
     </footer>
 </body>
 </html>
