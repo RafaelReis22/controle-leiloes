@@ -1,64 +1,58 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Detalhes do Lote')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Lote')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('lotes')}"></header>
 
-    <main class="app-main">
-        <div class="page-header">
-            <div class="page-title-section">
-                <h1 class="page-title">Detalhes do Lote #<span th:text="${lote.id}">1</span></h1>
-                <p class="page-subtitle">Visualize informações detalhadas do lote e seus bens associados.</p>
-            </div>
-            <a th:href="@{/lotes}" class="btn btn-secondary">⬅️ Voltar para Lista</a>
+    <main class="page wrap">
+        <div class="breadcrumb"><a th:href="@{/lotes}" href="lista.html">Lotes</a> › <span th:text="'Lote nº ' + ${#numbers.formatInteger(lote.id, 3)}">Lote nº 001</span></div>
+
+        <div class="title-row">
+            <span class="badge badge--neutral" th:text="${lote.quantidadeDeBens()} + (${lote.quantidadeDeBens() == 1} ? ' bem' : ' bens')">3 bens</span>
+            <span class="muted" th:text="'Lote nº ' + ${#numbers.formatInteger(lote.id, 3)}">Lote nº 001</span>
         </div>
+        <h1 class="page-title" th:text="${lote.descricao}">Lote de Eletrônicos Premium (Combo Apple)</h1>
 
-        <div class="details-container">
-            <div class="details-main">
-                <div class="section-box">
-                    <h2 class="section-box-title">Descrição do Lote</h2>
-                    <p style="white-space: pre-line; color: var(--text-primary);" th:text="${lote.descricao}">Descrição...</p>
-                </div>
-
-                <div class="section-box">
-                    <h2 class="section-box-title">Bens Integrantes do Lote (<span th:text="${lote.quantidadeDeBens()}">0</span>)</h2>
-                    
-                    <div th:if="${lote.bens.empty}" style="text-align: center; color: var(--text-secondary); padding: 1rem 0;">
-                        Este lote não possui bens associados.
-                    </div>
-
-                    <div class="items-list" th:unless="${lote.bens.empty}">
-                        <div class="item-row" th:each="bem : ${lote.bens}">
-                            <div class="item-icon">📦</div>
-                            <div class="item-details">
-                                <span class="item-title" th:text="${bem.descricaoBreve}">Descrição Breve</span>
-                                <span class="item-desc" style="margin-top: 0.25rem;" th:text="${bem.descricaoCompleta}">Descrição Completa</span>
-                                <span class="card-tag" style="margin-top: 0.5rem; font-size: 0.7rem;" th:text="${bem.categoria.nome}">Categoria</span>
+        <div class="layout">
+            <div class="layout__main">
+                <section class="box">
+                    <div class="box__head"><h2>Bens do lote</h2></div>
+                    <p class="box__body muted" th:if="${lote.bens.empty}">Este lote ainda não tem bens.</p>
+                    <ul class="goods" th:unless="${lote.bens.empty}">
+                        <li th:each="bem : ${lote.bens}">
+                            <span class="goods__icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+                            </span>
+                            <div>
+                                <strong th:text="${bem.descricaoBreve}">MacBook Air M3</strong>
+                                <p th:text="${bem.descricaoCompleta}">13 polegadas, 16 GB, lacrado.</p>
+                                <span class="badge badge--neutral" style="margin-top: 6px" th:text="${bem.categoria.nome}">Eletrônicos</span>
                             </div>
-                        </div>
-                    </div>
-                </div>
+                        </li>
+                    </ul>
+                </section>
             </div>
 
-            <div class="details-sidebar">
-                <div class="section-box">
-                    <h2 class="section-box-title">Informações Gerais</h2>
-                    
-                    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-                        <div>
-                            <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Preço Mínimo</span>
-                            <span class="meta-value price" style="font-size: 1.5rem;" th:text="${#numbers.formatCurrency(lote.precoMinimo)}">R$ 0,00</span>
-                        </div>
-                        
-                        <div>
-                            <span class="meta-label" style="display: block; font-size: 0.8rem; margin-bottom: 0.25rem;">Usuário Responsável</span>
-                            <span class="meta-value" style="font-size: 1.1rem; display: block;" th:text="${lote.responsavel.nome}">Nome</span>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;" th:text="${lote.responsavel.email}">Email</span>
-                            <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;" th:text="'Documento: ' + ${lote.responsavel.cpfCnpj}">Documento</span>
-                        </div>
+            <aside class="layout__side">
+                <section class="box bid-box">
+                    <div class="box__body">
+                        <div class="muted">Preço mínimo</div>
+                        <div class="bid-box__amount num" th:text="${#numbers.formatCurrency(lote.precoMinimo)}">R$ 6.000,00</div>
+                        <div class="muted">Todo leilão deste lote começa a partir desse valor.</div>
+                        <a th:href="@{/leiloes/novo}" href="../leiloes/form.html" class="btn btn--primary btn--block" style="margin-top: 16px">Agendar leilão</a>
                     </div>
-                </div>
-            </div>
+                </section>
+
+                <section class="box">
+                    <div class="box__head"><h2>Responsável</h2></div>
+                    <dl class="box__body facts">
+                        <dt>Nome</dt><dd th:text="${lote.responsavel.nome}">Ana Lima</dd>
+                        <dt>E-mail</dt><dd th:text="${lote.responsavel.email}">ana@exemplo.com</dd>
+                        <dt>CPF/CNPJ</dt><dd class="num" th:text="${lote.responsavel.cpfCnpj}">123.456.789-00</dd>
+                    </dl>
+                    <p class="box__body muted" style="padding-top: 0">O dono do lote não pode dar lance nele.</p>
+                </section>
+            </aside>
         </div>
     </main>
 
