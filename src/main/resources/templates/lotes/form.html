@@ -1,93 +1,67 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/base :: head(title='Cadastrar Lote')}"></head>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head(title='Cadastrar lote')}"></head>
 <body>
-    <header th:replace="~{layout/base :: header}"></header>
+    <header th:replace="~{layout/base :: header('lotes')}"></header>
 
-    <main class="app-main">
-        <div class="page-header" style="max-width: 650px; margin: 0 auto 2.5rem auto;">
-            <div class="page-title-section">
-                <h1 class="page-title">Cadastrar Novo Lote</h1>
-                <p class="page-subtitle">Preencha as informações para registrar um novo lote de bens.</p>
-            </div>
-        </div>
-
-        <div class="form-card">
-            <!-- Alerta de erro genérico -->
-            <div th:if="${erro}" style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; color: #ef4444; font-weight: 500;">
-                ⚠️ <span th:text="${erro}">Ocorreu um erro ao salvar o lote.</span>
+    <main class="page wrap">
+        <div class="form-page">
+            <div class="breadcrumb"><a th:href="@{/lotes}" href="lista.html">Lotes</a> › <span>Cadastrar lote</span></div>
+            <div class="page-head">
+                <div>
+                    <h1>Cadastrar lote</h1>
+                    <p class="muted">Agrupe os bens que vão a leilão juntos e defina o valor mínimo.</p>
+                </div>
             </div>
 
-            <form th:action="@{/lotes/novo}" th:object="${lote}" method="post">
-                
-                <div class="form-group">
-                    <label for="descricao" class="form-label">Descrição do Lote</label>
-                    <textarea id="descricao" th:field="*{descricao}" class="form-control" rows="3" placeholder="Digite uma descrição detalhada para o lote..."></textarea>
-                    <span class="form-error" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}">Erro de descrição</span>
+            <div class="alert alert--error" th:if="${erro}" role="alert" th:text="${erro}">Não foi possível salvar o lote.</div>
+
+            <form class="box form-card" th:action="@{/lotes/novo}" th:object="${lote}" method="post">
+                <div class="field">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" th:field="*{descricao}" class="control" rows="3" placeholder="Ex.: Lote de eletrônicos, 3 itens lacrados"></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}">Informe a descrição</span>
                 </div>
 
-                <div class="form-group">
-                    <label for="precoMinimoDisplay" class="form-label">Preço Mínimo (R$)</label>
-                    <input type="text" inputmode="decimal" id="precoMinimoDisplay" class="form-control" placeholder="R$ 0,00" autocomplete="off">
-                    <input type="hidden" th:field="*{precoMinimo}">
-                    <span class="form-error" th:if="${#fields.hasErrors('precoMinimo')}" th:errors="*{precoMinimo}">Erro de preço mínimo</span>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="precoMinimoDisplay">Preço mínimo</label>
+                        <input type="text" inputmode="decimal" id="precoMinimoDisplay" data-money-for="precoMinimo"
+                               class="control control--money" placeholder="R$ 0,00" autocomplete="off">
+                        <input type="hidden" th:field="*{precoMinimo}">
+                        <span class="field-error" th:if="${#fields.hasErrors('precoMinimo')}" th:errors="*{precoMinimo}">Informe o preço mínimo</span>
+                    </div>
+                    <div class="field">
+                        <label for="idResponsavel">Dono do lote</label>
+                        <select id="idResponsavel" th:field="*{idResponsavel}" class="control" required>
+                            <option value="">Selecione</option>
+                            <option th:each="usuario : ${usuarios}" th:value="${usuario.id}" th:text="${usuario.nome} + ' · ' + ${usuario.cpfCnpj}">Usuário</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('idResponsavel')}" th:errors="*{idResponsavel}">Escolha o dono</span>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="idResponsavel" class="form-label">Usuário Responsável</label>
-                    <select id="idResponsavel" th:field="*{idResponsavel}" class="form-control" required>
-                        <option value="" disabled selected>Selecione o usuário responsável...</option>
-                        <option th:each="usuario : ${usuarios}" th:value="${usuario.id}" th:text="${usuario.nome} + ' (CPF/CNPJ: ' + ${usuario.cpfCnpj} + ')'">Usuário</option>
-                    </select>
-                    <span class="form-error" th:if="${#fields.hasErrors('idResponsavel')}" th:errors="*{idResponsavel}">Erro de responsável</span>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Bens Associados ao Lote</label>
-                    <div class="checkbox-list">
-                        <label th:each="bem : ${bens}" class="checkbox-item">
+                <fieldset class="field">
+                    <legend class="field__label">Bens do lote</legend>
+                    <p class="muted" th:if="${bens.empty}">Nenhum bem cadastrado no sistema.</p>
+                    <div class="checklist" th:unless="${bens.empty}">
+                        <label th:each="bem : ${bens}">
                             <input type="checkbox" th:field="*{idsBens}" th:value="${bem.id}">
-                            <span th:text="${bem.descricaoBreve} + ' [' + ${bem.categoria.nome} + ']'">Bem</span>
+                            <span th:text="${bem.descricaoBreve}">MacBook Air M3</span>
+                            <em th:text="${bem.categoria.nome}">Eletrônicos</em>
                         </label>
                     </div>
-                    <span class="form-error" th:if="${#fields.hasErrors('idsBens')}" th:errors="*{idsBens}">Erro de bens</span>
-                </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('idsBens')}" th:errors="*{idsBens}">Escolha ao menos um bem</span>
+                </fieldset>
 
                 <div class="form-actions">
-                    <a th:href="@{/lotes}" class="btn btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-primary">Salvar Lote</button>
+                    <a th:href="@{/lotes}" href="lista.html" class="btn btn--ghost">Cancelar</a>
+                    <button type="submit" class="btn btn--primary">Salvar lote</button>
                 </div>
             </form>
         </div>
     </main>
 
     <footer th:replace="~{layout/base :: footer}"></footer>
-    <script>
-    (function () {
-        const display = document.getElementById('precoMinimoDisplay');
-        const hidden  = document.getElementById('precoMinimo');
-
-        function toDisplay(raw) {
-            const num = parseFloat(raw);
-            return isNaN(num) ? '' : num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        if (hidden.value) display.value = toDisplay(hidden.value);
-
-        display.addEventListener('focus', function () {
-            if (hidden.value) this.value = hidden.value;
-        });
-
-        display.addEventListener('blur', function () {
-            let val = this.value.replace(/[R$\s]/g, '').trim();
-            if (!val) { hidden.value = ''; return; }
-            if (val.includes(',')) val = val.replace(/\./g, '').replace(',', '.');
-            const num = parseFloat(val);
-            if (isNaN(num) || num < 0) { this.value = ''; hidden.value = ''; return; }
-            hidden.value = num.toFixed(2);
-            this.value = num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        });
-    })();
-    </script>
 </body>
 </html>
